@@ -1,6 +1,6 @@
 # Student Performance Prediction System
 
-The Student Performance Prediction System is a machine learning based web application designed to predict student academic performance based on various lifestyle and study-related factors.
+The Student Performance Prediction System is a machine learning based web application designed to predict student exam scores (numerical output) based on various lifestyle and study-related factors.
 
 This project analyzes how factors such as study hours, attendance, screen time, stress levels, and exam anxiety influence student exam scores. Using machine learning models, the system predicts student performance and provides insights into the most influential factors affecting academic outcomes.
 
@@ -14,12 +14,12 @@ The objective of this project is to build a predictive system that can estimate 
 
 ## Key Features
 
-• Student performance prediction using machine learning  
-• Web interface for entering student data  
-• Dataset upload functionality for bulk predictions  
-• Model training and evaluation  
-• Interactive result display  
-• Integration of multiple features affecting performance  
+•  Upload student dataset to analyze academic and lifestyle data
+•  View insights and visualizations to understand performance patterns
+•  Predict exam score for an individual student using input features
+•  Perform bulk prediction for multiple students using an Excel file
+•  Get graphical analysis of results for better understanding
+•  Download prediction results for further use and reporting
 
 ---
 
