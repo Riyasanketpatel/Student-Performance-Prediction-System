@@ -1,110 +1,55 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>Student Data</title>
-
-<style>
-
-body{
-font-family:Arial;
-background:#f4f6f9;
-margin:0;
-}
-
-.container{
-width:75%;
-margin:auto;
-padding:60px;
-text-align:center;
-}
-
-/* grid layout */
-.options{
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:25px;
-margin-top:40px;
-}
-
-/* card style */
-
-.card{
-background:white;
-padding:40px;
-border-radius:12px;
-box-shadow:0 4px 12px rgba(0,0,0,0.1);
-transition:0.3s;
-}
-
-.card:hover{
-transform:translateY(-5px);
-}
-
-button{
-padding:14px 28px;
-background:#007bff;
-color:white;
-border:none;
-border-radius:6px;
-font-size:16px;
-cursor:pointer;
-}
-
-button:hover{
-background:#0056b3;
-}
-
-p{
-margin-bottom:25px;
-color:#555;
-}
-
-</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Data Management</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 </head>
+<body class="animate-fade-in">
 
-<body>
+<nav class="top-nav">
+  <div class="nav-links">
+    <a href="/dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+  </div>
+  <a href="/dashboard" class="nav-brand">Academic Analyzer</a>
+  <div class="nav-links">
+    <a href="/" class="btn-logout">Logout</a>
+  </div>
+</nav>
 
-<div class="container">
+<div class="container text-center">
+  <div style="text-align: center; margin-bottom: 40px; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px;">
+    <h1 style="margin: 0; font-size: 2.2rem; color: var(--text-main);">Student Data Management</h1>
+  </div>
 
-<h2 style="position:relative;">
-<a href="/dashboard" style="position:absolute; left:0px; text-decoration:none; color:#333; font-size:26px; font-weight:bold;">⮜</a>
-Student Data Management
-</h2>
+  <div class="grid-cards" style="max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, 1fr); gap: 30px;">
+    
+    <div class="glass-card text-center" style="display: flex; flex-direction: column;">
+      <h2 style="font-size: 1.5rem; margin-bottom: 10px;">Download Template</h2>
+      <p style="flex-grow: 1; color: var(--text-muted);">Get a blank CSV formatted with the precise column names needed to ensure charting works perfectly.</p>
+      <a href="/download_template" class="btn btn-primary btn-fit mt-4" style="background: linear-gradient(135deg, #10b981, #059669);">Get Excel Format</a>
+    </div>
 
-<div class="options">
+    <div class="glass-card text-center" style="display: flex; flex-direction: column;">
+      <h2 style="font-size: 1.5rem; margin-bottom: 10px;">Upload Dataset</h2>
+      <p style="flex-grow: 1; color: var(--text-muted);">Upload a populated CSV or Excel file containing student academic records to expand the database.</p>
+      <a href="/upload_csv" class="btn btn-primary btn-fit mt-4">Upload File</a>
+    </div>
 
-<!-- Upload Dataset -->
-<div class="card">
-<h2>Upload Dataset</h2>
-<p>Upload a CSV file containing student academic data.</p>
+    <div class="glass-card text-center" style="display: flex; flex-direction: column;">
+      <h2 style="font-size: 1.5rem; margin-bottom: 10px;">Add Student</h2>
+      <p style="flex-grow: 1; color: var(--text-muted);">Enter a single student's complete academic profile and metrics manually into the system.</p>
+      <a href="/student_entry" class="btn btn-primary btn-fit mt-4">Add Manually</a>
+    </div>
 
-<a href="/upload_csv">
-<button>Upload CSV</button>
-</a>
-</div>
+    <div class="glass-card text-center" style="display: flex; flex-direction: column;">
+      <h2 style="font-size: 1.5rem; margin-bottom: 10px;">View Students</h2>
+      <p style="flex-grow: 1; color: var(--text-muted);">Browse, edit, search, or completely wipe existing student records from the AI's memory.</p>
+      <a href="/view_students" class="btn btn-primary btn-fit mt-4">Browse Directory</a>
+    </div>
 
-<!-- Add Student -->
-<div class="card">
-<h2>Add Student</h2>
-<p>Enter a single student's academic data manually.</p>
-
-<a href="/student_entry">
-<button>Add Student</button>
-</a>
-</div>
-
-<!-- View Students -->
-<div class="card">
-<h2>View Students</h2>
-<p>See all student records.</p>
-
-<a href="/view_students">
-<button>View Students</button>
-</a>
-</div>
-
-</div>
-
+  </div>
 </div>
 
 </body>

@@ -1,105 +1,98 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Data Preprocessing</title>
-
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 <style>
-
-body{
-    font-family: Arial;
-    background:#f4f6f9;
-    margin:0;
-    padding:0;
-}
-
-.container{
-    width:80%;
-    margin:auto;
-    padding:40px;
-}
-
-h1{
-    text-align:center;
-    margin-bottom:40px;
-}
-
-.row{
-    display:flex;
-    justify-content:space-around;
-    margin-bottom:40px;
-}
-
-.card{
-    background:white;
-    padding:25px;
-    border-radius:10px;
-    width:40%;
-    text-align:center;
-    box-shadow:0px 2px 8px rgba(0,0,0,0.1);
-}
-
-.stat{
-    font-size:18px;
-    margin:10px 0;
-}
-
-button{
-    padding:12px 25px;
-    background:#28a745;
-    color:white;
-    border:none;
-    border-radius:5px;
-    font-size:16px;
-    cursor:pointer;
-}
-
-button:hover{
-    background:#218838;
-}
-
-.center{
-    text-align:center;
-}
-
+  .comparison-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+    margin-bottom: 40px;
+  }
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .stat-row:last-child {
+    border-bottom: none;
+  }
+  .stat-label {
+    font-weight: 500;
+    color: var(--text-muted);
+  }
+  .stat-value {
+    font-weight: 700;
+    color: var(--text-main);
+  }
+  
+  @media (max-width: 768px) {
+    .comparison-grid { grid-template-columns: 1fr; }
+  }
 </style>
-
 </head>
+<body class="animate-fade-in">
 
-<body>
+<nav class="top-nav">
+  <div class="nav-links"></div>
+  <a href="/dashboard" class="nav-brand">Academic Analyzer</a>
+  <div class="nav-links"></div>
+</nav>
 
 <div class="container">
+  
+  <div class="text-center" style="margin-bottom: 40px;">
+    <h1>Data Preprocessing Summary</h1>
+    <p>We automatically cleaned your data to handle missing values and standardize column names.</p>
+  </div>
 
-<h1>Data Preprocessing Summary</h1>
+  <div class="comparison-grid">
+    <div class="glass-card">
+      <div class="text-center" style="margin-bottom: 20px;">
+        <span class="badge badge-warning">Before Preprocessing</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Total Rows</span>
+        <span class="stat-value">{{ before_rows }}</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Total Columns</span>
+        <span class="stat-value">{{ before_cols }}</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Missing Values</span>
+        <span class="stat-value" style="color: var(--danger);">{{ before_missing }}</span>
+      </div>
+    </div>
 
-<div class="row">
+    <div class="glass-card" style="border-color: rgba(16, 185, 129, 0.3); box-shadow: 0 10px 25px -3px rgba(16, 185, 129, 0.1);">
+      <div class="text-center" style="margin-bottom: 20px;">
+        <span class="badge badge-success">After Preprocessing</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Total Rows</span>
+        <span class="stat-value">{{ after_rows }}</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Total Columns</span>
+        <span class="stat-value">{{ after_cols }}</span>
+      </div>
+      <div class="stat-row">
+        <span class="stat-label">Missing Values</span>
+        <span class="stat-value" style="color: var(--success);">{{ after_missing }}</span>
+      </div>
+    </div>
+  </div>
 
-<div class="card">
-<h2>Before Preprocessing</h2>
-
-<p class="stat"><b>Total Rows:</b> {{ before_rows }}</p>
-<p class="stat"><b>Total Columns:</b> {{ before_cols }}</p>
-<p class="stat"><b>Missing Values:</b> {{ before_missing }}</p>
-
-</div>
-
-<div class="card">
-<h2>After Preprocessing</h2>
-
-<p class="stat"><b>Total Rows:</b> {{ after_rows }}</p>
-<p class="stat"><b>Total Columns:</b> {{ after_cols }}</p>
-<p class="stat"><b>Missing Values:</b> {{ after_missing }}</p>
-
-</div>
-
-</div>
-
-<div class="center">
-
-<a href="/dashboard">
-<button>Confirm and Continue</button>
-</a>
-
-</div>
+  <div class="text-center">
+    <a href="/dashboard" class="btn btn-primary" style="padding: 16px 40px; font-size: 1.1rem;">
+      Confirm and Continue to Dashboard
+    </a>
+  </div>
 
 </div>
 

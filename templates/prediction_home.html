@@ -1,110 +1,42 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-
-<title>Prediction</title>
-
-<style>
-
-body{
-font-family:Arial;
-background:#f4f6f9;
-margin:0;
-}
-
-.container{
-width:80%;
-margin:auto;
-padding:60px;
-text-align:center;
-}
-
-h1{
-margin-bottom:50px;
-}
-
-.options{
-display:flex;
-justify-content:space-between;
-}
-
-.card{
-background:white;
-padding:50px;
-width:45%;
-border-radius:12px;
-box-shadow:0 6px 18px rgba(0,0,0,0.1);
-transition:0.3s;
-}
-
-.card:hover{
-transform:translateY(-6px);
-}
-
-button{
-padding:14px 28px;
-background:#007bff;
-color:white;
-border:none;
-border-radius:6px;
-font-size:16px;
-cursor:pointer;
-}
-
-button:hover{
-background:#0056b3;
-}
-
-p{
-color:#555;
-margin-bottom:30px;
-}
-
-</style>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Prediction Home</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 </head>
+<body class="animate-fade-in">
 
-<body>
+<nav class="top-nav">
+  <div class="nav-links">
+    <a href="/dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+  </div>
+  <a href="/dashboard" class="nav-brand">Academic Analyzer</a>
+</nav>
 
-<div class="container">
+<div class="container text-center">
+  <div style="text-align: center; margin-bottom: 40px; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px;">
+    <h1 style="margin: 0; font-size: 2.2rem; color: var(--text-main);">Predict Student Performance</h1>
+  </div>
+  
+  <p style="font-size: 1.1rem; max-width: 600px; margin: 0 auto; margin-bottom: 40px;">Choose a prediction mode below to leverage our AI model for estimating academic outcomes.</p>
 
-<h2 style="position:relative; text-align:center;">
-<a href="/dashboard" style="position:absolute; left:20px; text-decoration:none; color:#333; font-size:26px; font-weight:bold;">⮜</a>
-<h1>Student Performance Prediction</h1>
+  <div class="grid-cards" style="max-width: 900px; margin: 0 auto;">
+    
+    <div class="glass-card text-center" style="display: flex; flex-direction: column;">
+      <h2>Single Prediction</h2>
+      <p style="flex-grow: 1;">Enter individual student academic habits to instantly predict their expected exam score and generate personalized suggestions.</p>
+      <a href="/single_prediction" class="btn btn-primary btn-fit mt-4">Predict Single Score</a>
+    </div>
 
-<div class="options">
+    <div class="glass-card text-center" style="display: flex; flex-direction: column;">
+      <h2>Bulk Prediction</h2>
+      <p style="flex-grow: 1;">Upload a CSV or Excel file containing multiple records and generate predicted exam scores for all students at once.</p>
+      <a href="/bulk_prediction" class="btn btn-primary btn-fit mt-4">Upload Dataset</a>
+    </div>
 
-<div class="card">
-
-<h2>Single Student Prediction</h2>
-
-<p>
-Enter individual student academic habits and predict their expected exam score.
-</p>
-
-<a href="/single_prediction">
-<button>Predict Student Score</button>
-</a>
-
-</div>
-
-
-<div class="card">
-
-<h2>Bulk Dataset Prediction</h2>
-
-<p>
-Upload a CSV or Excel file and generate predictions for multiple students at once.
-</p>
-
-<a href="/bulk_prediction">
-<button>Upload Dataset</button>
-</a>
-
-</div>
-
-</div>
-
+  </div>
 </div>
 
 </body>

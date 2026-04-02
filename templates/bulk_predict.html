@@ -1,134 +1,75 @@
 <!DOCTYPE html>
-
-<html>
-
+<html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Bulk Prediction Result</title>
-
-<style>
-
-body{
-font-family: Arial, Helvetica, sans-serif;
-background:#f4f6f9;
-margin:0;
-padding:0;
-}
-
-.container{
-display:flex;
-justify-content:center;
-align-items:center;
-height:100vh;
-}
-
-.result-box{
-width:460px;
-background:white;
-padding:40px;
-border-radius:12px;
-box-shadow:0 8px 25px rgba(0,0,0,0.08);
-text-align:center;
-}
-
-.result-box h2{
-margin-bottom:15px;
-color:#333;
-}
-
-.result-box p{
-color:#555;
-font-size:15px;
-}
-
-button{
-margin-top:25px;
-padding:12px 25px;
-background:#22c55e;
-color:white;
-border:none;
-border-radius:6px;
-font-size:15px;
-cursor:pointer;
-transition:0.3s;
-}
-
-button:hover{
-background:#16a34a;
-}
-
-.back-btn{
-position:absolute;
-left:20px;
-text-decoration:none;
-color:#333;
-font-size:26px;
-font-weight:bold;
-}
-
-</style>
-
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 </head>
+<body class="animate-fade-in">
 
-<body>
+<nav class="top-nav">
+  <div class="nav-links">
+    <a href="/prediction" class="btn btn-secondary">← Back to Options</a>
+  </div>
+  <a href="/dashboard" class="nav-brand">Academic Analyzer</a>
+</nav>
 
-<div class="container">
+<div class="container text-center" style="display: flex; align-items: center; justify-content: center;">
+  
+  <div class="glass-card" style="max-width: 600px; width: 100%; padding: 60px 40px;">
+    
+    <div style="font-size: 4rem; margin-bottom: 20px;">✅</div>
+    
+    <h2 style="margin-bottom: 15px;">Prediction Completed</h2>
+    
+    <p style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 10px;">Your dataset has been successfully processed.</p>
+    <p style="font-size: 1.1rem; color: var(--text-muted); margin-bottom: 40px;">The predicted exam scores are ready to download.</p>
+    
+    <div style="display: flex; gap: 20px; justify-content: center;">
+      <button onclick="downloadFile()" class="btn btn-primary" style="padding: 14px 30px; font-size: 1.1rem; background: linear-gradient(135deg, var(--success), #059669); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);">
+        <span style="margin-right: 8px;">📥</span> Download Result File
+      </button>
+      <a href="/result" class="btn btn-secondary" style="padding: 14px 30px; font-size: 1.1rem;">View Charts</a>
+    </div>
 
-<div class="result-box">
-
-<h2 style="position:relative;">
-<a href="/prediction" class="back-btn">⮜</a>
-Prediction Completed
-</h2>
-
-<p>Your dataset has been successfully processed.</p>
-<p>The predicted exam scores are ready to download.</p>
-
-<button onclick="downloadFile()">
-Download Result File
-</button>
+  </div>
 
 </div>
-
-</div>
-
 
 <script>
-
 function downloadFile(){
-
     window.location.href="/download_result";
-
     showToast("Prediction file downloaded successfully");
-
 }
 
 function showToast(message){
-
-    let toast=document.createElement("div");
-
-    toast.innerText=message;
-
-    toast.style.position="fixed";
-    toast.style.top="20px";
-    toast.style.right="20px";
-    toast.style.background="#22c55e";
-    toast.style.color="white";
-    toast.style.padding="12px 18px";
-    toast.style.borderRadius="6px";
-    toast.style.boxShadow="0px 3px 10px rgba(0,0,0,0.2)";
-    toast.style.zIndex="9999";
-    toast.style.fontSize="14px";
+    let toast = document.createElement("div");
+    toast.innerText = message;
+    
+    toast.style.position = "fixed";
+    toast.style.top = "80px";
+    toast.style.right = "40px";
+    toast.style.background = "var(--success)";
+    toast.style.color = "white";
+    toast.style.padding = "16px 24px";
+    toast.style.borderRadius = "8px";
+    toast.style.boxShadow = "var(--shadow-lg)";
+    toast.style.zIndex = "9999";
+    toast.style.fontSize = "1rem";
+    toast.style.fontWeight = "500";
+    toast.style.animation = "fadeIn 0.4s ease forwards";
 
     document.body.appendChild(toast);
 
     setTimeout(()=>{
-        toast.remove();
-    },3000);
-
+        toast.style.opacity = "0";
+        toast.style.transform = "translateY(-10px)";
+        toast.style.transition = "all 0.4s ease";
+        setTimeout(() => toast.remove(), 400);
+    }, 3000);
 }
-
 </script>
 
 </body>
-
 </html>

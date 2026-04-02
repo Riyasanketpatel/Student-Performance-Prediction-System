@@ -2,198 +2,166 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Analytics Dashboard</title>
-
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
 <style>
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+    margin-bottom: 30px;
+  }
+  @media (max-width: 1024px) { .dashboard-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .dashboard-grid { grid-template-columns: 1fr; } }
+  
+  .stat-card-modern {
+    background: white;
+    padding: 24px 20px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    transition: all 0.3s ease;
+    border: 1px solid #f1f5f9;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card-modern::before {
+    content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+    background: linear-gradient(to bottom, var(--primary), var(--secondary));
+    opacity: 0; transition: opacity 0.3s ease;
+  }
+  .stat-card-modern:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md);
+    border-color: #e2e8f0;
+  }
+  .stat-card-modern:hover::before { opacity: 1; }
+  
+  .stat-title {
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+    text-align: center;
+  }
+  .stat-value {
+    font-size: 2.2rem;
+    font-weight: 700;
+    color: var(--text-main);
+  }
 
-body{
-    margin:0;
-    font-family:"Poppins",sans-serif;
-    background:linear-gradient(135deg,#eef2ff,#f8fafc);
-}
-
-/* TOP BAR */
-
-.top-bar{
-    display:flex;
-    justify-content:flex-end;
-    padding:20px 40px;
-}
-
-.logout{
-    text-decoration:none;
-    background:#ef4444;
-    color:white;
-    padding:8px 18px;
-    border-radius:8px;
-    font-size:14px;
-}
-
-/* MAIN */
-
-.dashboard{
-    text-align:center;
-    padding:30px 20px 60px 20px;
-}
-
-/* TITLE */
-
-.dashboard h1{
-    font-size:40px;
-    margin-bottom:8px;
-}
-
-.dashboard p{
-    color:#64748b;
-    margin-bottom:40px;
-}
-
-/* STATS */
-
-.stats-container{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-    gap:18px;
-    max-width:900px;
-    margin:0 auto 45px auto;
-}
-
-.stat-card{
-    background:white;
-    padding:18px;
-    border-radius:14px;
-    box-shadow:0 8px 20px rgba(0,0,0,0.08);
-    transition:0.25s;
-}
-
-.stat-card:hover{
-    transform:translateY(-5px);
-}
-
-.stat-card h3{
-    font-size:14px;
-    color:#6b7280;
-}
-
-.stat-card p{
-    font-size:28px;
-    font-weight:700;
-    color:#1e293b;
-    margin-top:5px;
-}
-
-/* ACTION CARDS */
-
-.card-container{
-    display:flex;
-    justify-content:center;
-    gap:28px;
-    flex-wrap:wrap;
-}
-
-/* PROFESSIONAL CARD */
-
-.card{
-    width:240px;
-    height:160px;
-    border-radius:16px;
-    text-decoration:none;
-    color:#1e293b;
-
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
-
-    background:white;
-    box-shadow:0 12px 25px rgba(0,0,0,0.08);
-
-    transition:0.35s;
-}
-
-.card span{
-    font-size:36px;
-    margin-bottom:10px;
-}
-
-.card-title{
-    font-weight:600;
-    font-size:16px;
-}
-
-/* HOVER */
-
-.card:hover{
-    transform:translateY(-10px) scale(1.04);
-    background:linear-gradient(135deg,#3b82f6,#6366f1);
-    color:white;
-    box-shadow:0 20px 45px rgba(59,130,246,0.25);
-}
-
+  .charts-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 30px;
+  }
+  @media (max-width: 1024px) { .charts-section { grid-template-columns: 1fr; } }
+  
+  .chart-panel {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid #e2e8f0;
+    min-height: 400px;
+  }
+  
+  .action-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+  }
+  
+  .action-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 28px 20px;
+    font-size: 1.15rem;
+    background: white;
+    border-radius: var(--radius-lg);
+    color: var(--text-main);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid #e2e8f0;
+    transition: all 0.3s ease;
+  }
+  .action-btn:hover {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-md), var(--shadow-glow);
+  }
+  .action-btn .icon { font-size: 1.8rem; transition: transform 0.3s ease; }
+  .action-btn:hover .icon { transform: scale(1.15); }
 </style>
 </head>
+<body class="animate-fade-in">
 
-<body>
+<nav class="top-nav">
+  <div class="nav-brand">Academic Analyzer</div>
+  <div class="nav-links">
+    <span class="badge badge-primary" style="margin-right: 15px;">Admin User</span>
+    <a href="/" class="btn-logout">Logout</a>
+  </div>
+</nav>
 
-<div class="top-bar">
-<a href="/" class="logout">Logout</a>
-</div>
+<div class="container" style="max-width: 1200px; padding-top: 20px;">
+  
+  <!-- Header -->
+  <div style="text-align: center; margin-bottom: 40px; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px;">
+    <h1 style="margin: 0; font-size: 2.5rem; color: var(--text-main);">Analytics Dashboard</h1>
+    <p style="margin: 10px 0 0 0; color: var(--text-muted); font-size: 1.1rem;">Explore student behaviour patterns, upload datasets, and harness our AI engine to predict academic performance.</p>
+  </div>
 
-<div class="dashboard">
+  <!-- KPI Cards -->
+  <div class="dashboard-grid">
+    <div class="stat-card-modern">
+      <div class="stat-title">Total Records</div>
+      <div class="stat-value text-center" style="color: #3b82f6;">{{ total_students }}</div>
+    </div>
+    <div class="stat-card-modern">
+      <div class="stat-title">Avg Exam Score</div>
+      <div class="stat-value text-center" style="color: #10b981;">{{ avg_marks }}</div>
+    </div>
+    <div class="stat-card-modern">
+      <div class="stat-title">Avg Study Hours</div>
+      <div class="stat-value text-center" style="color: #8b5cf6;">{{ avg_study_hours }}</div>
+    </div>
+    <div class="stat-card-modern">
+      <div class="stat-title">Avg Attendance</div>
+      <div class="stat-value text-center" style="color: #f59e0b;">{{ avg_attendance }}%</div>
+    </div>
+  </div>
 
-<h1>Analytics Dashboard</h1>
-<p>Explore student behaviour patterns and predict academic performance</p>
-
-
-<div class="stats-container">
-
-<div class="stat-card">
-<h3>Total Students</h3>
-<p>{{ total_students }}</p>
-</div>
-
-<div class="stat-card">
-<h3>Average Marks</h3>
-<p>{{ avg_marks }}</p>
-</div>
-
-<div class="stat-card">
-<h3>Avg Study Hours</h3>
-<p>{{ avg_study_hours }}</p>
-</div>
-
-<div class="stat-card">
-<h3>Avg Attendance</h3>
-<p>{{ avg_attendance }}</p>
-</div>
-
-</div>
-
-<!-- ACTION CARDS -->
-
-<div class="card-container">
-
-<a href="/upload" class="card">
-<span>📂</span>
-<div class="card-title">Upload Dataset</div>
-</a>
-
-<a href="/eda" class="card">
-<span>📊</span>
-<div class="card-title">EDA Analysis</div>
-</a>
-
-<a href="/prediction" class="card">
-<span>🤖</span>
-<div class="card-title">Predict Score</div>
-</a>
-
-<a href="/result" class="card">
-<span>📈</span>
-<div class="card-title">Results</div>
-</a>
-
-</div>
+  <!-- Quick Actions -->
+  <h2 style="font-size: 1.4rem; margin-bottom: 20px; text-align: center;">Quick Actions</h2>
+  <div class="action-grid">
+    <a href="/upload" class="action-btn">
+      <span class="icon">📂</span>
+      <span>Manage Data</span>
+    </a>
+    <a href="/eda" class="action-btn">
+      <span class="icon">📈</span>
+      <span>Data Insights</span>
+    </a>
+    <a href="/prediction" class="action-btn">
+      <span class="icon">🤖</span>
+      <span>Predict Scores</span>
+    </a>
+    <a href="/result" class="action-btn">
+      <span class="icon">✨</span>
+      <span>Batch Results</span>
+    </a>
+  </div>
 
 </div>
 

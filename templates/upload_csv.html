@@ -1,200 +1,116 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Upload Dataset</title>
-
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 <style>
-
-body{
-font-family: Arial, Helvetica, sans-serif;
-background:#f4f6f9;
-margin:0;
-padding:0;
-}
-
-/* center page */
-.container{
-display:flex;
-justify-content:center;
-align-items:center;
-height:100vh;
-}
-
-/* upload card */
-.upload-box{
-width:420px;
-background:white;
-padding:40px;
-border-radius:12px;
-box-shadow:0 8px 25px rgba(0,0,0,0.08);
-text-align:center;
-}
-
-/* title */
-.upload-box h2{
-margin-bottom:25px;
-color:#333;
-}
-
-/* upload area */
-.upload-area{
-display:block;
-border:2px dashed #d1d5db;
-border-radius:10px;
-padding:35px;
-cursor:pointer;
-background:white;
-transition:0.3s;
-font-size:16px;
-}
-
-.upload-area:hover{
-border-color:#3b82f6;
-background:#f8fbff;
-}
-
-/* hide default file input */
-input[type="file"]{
-display:none;
-}
-
-/* supported text */
-.support-text{
-margin-top:12px;
-font-size:13px;
-color:#6b7280;
-}
-
-/* selected file text */
-.file-name{
-margin-top:10px;
-font-size:14px;
-color:#333;
-}
-
-/* button */
-button{
-margin-top:25px;
-padding:12px 25px;
-background:#3b82f6;
-color:white;
-border:none;
-border-radius:6px;
-font-size:15px;
-cursor:pointer;
-transition:0.3s;
-}
-
-button:hover{
-background:#2563eb;
-}
-
-.dataset-info{
-margin-top:25px;
-background:#f9fafb;
-border:1px solid #e5e7eb;
-padding:18px;
-border-radius:8px;
-text-align:left;
-}
-
-.dataset-info strong{
-display:block;
-margin-bottom:10px;
-font-size:14px;
-color:#333;
-}
-
-.dataset-info ul{
-padding-left:18px;
-margin:0;
-}
-
-.dataset-info li{
-font-size:13px;
-color:#555;
-margin-bottom:6px;
-}
-
+  .upload-area {
+    display: block;
+    border: 2px dashed #cbd5e1;
+    border-radius: var(--radius-md);
+    padding: 50px 30px;
+    text-align: center;
+    cursor: pointer;
+    background: #f8fafc;
+    transition: all 0.3s ease;
+    margin-bottom: 20px;
+  }
+  .upload-area:hover {
+    border-color: var(--primary);
+    background: #eff6ff;
+  }
+  .upload-area input[type="file"] {
+    display: none;
+  }
+  .upload-icon {
+    font-size: 40px;
+    margin-bottom: 15px;
+  }
+  .file-name {
+    margin-top: 15px;
+    font-weight: 500;
+    color: var(--primary);
+  }
+  .dataset-info {
+    margin-top: 30px;
+    background: #f1f5f9;
+    padding: 20px;
+    border-radius: var(--radius-sm);
+    text-align: left;
+    border: 1px solid #e2e8f0;
+  }
+  .dataset-info ul {
+    margin: 10px 0 0 0;
+    padding-left: 20px;
+    color: var(--text-muted);
+    font-size: 0.95rem;
+  }
+  .dataset-info li {
+    margin-bottom: 6px;
+  }
 </style>
 </head>
+<body class="animate-fade-in">
 
+<nav class="top-nav">
+  <div class="nav-links">
+    <a href="/upload" class="btn btn-secondary">← Back to Options</a>
+  </div>
+  <a href="/dashboard" class="nav-brand">Academic Analyzer</a>
+</nav>
 
-<body>
+<div class="container text-center" style="display: flex; align-items: center; justify-content: center;">
+  
+  <div class="glass-card" style="width: 100%; max-width: 550px;">
+    <div style="text-align: center; margin-bottom: 40px; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px;">
+      <h1 style="margin: 0; font-size: 2.2rem; color: var(--text-main);">Upload Dataset</h1>
+      <p style="margin: 10px 0 0 0; color: var(--text-muted); font-size: 1.1rem;">Upload a CSV or Excel file containing student metrics to append to the database.</p>
+    </div>
 
-<div class="container">
+    <form action="/upload_csv" method="POST" enctype="multipart/form-data">
+      <label class="upload-area">
+        <div class="upload-icon">📄</div>
+        <strong style="font-size: 1.1rem; color: var(--text-main);">Click to choose file</strong>
+        <div style="font-size: 0.95rem; color: var(--text-muted); margin-top: 8px;">or drag and drop here</div>
+        <input type="file" name="dataset" id="fileInput" required accept=".csv, .xlsx">
+      </label>
+      
+      <div class="file-name" id="fileName">No file selected</div>
+      
+      <div style="display: flex; justify-content: center;">
+        <button type="submit" class="btn btn-primary btn-fit mt-4" style="padding: 14px 40px;">Upload Dataset</button>
+      </div>
+    </form>
 
-<div class="upload-box">
-
-<h2 style="position:relative;">
-<a href="/upload" style="position:absolute; left:0px; text-decoration:none; color:#333; font-size:26px; font-weight:bold;">⮜</a>
-Upload Student Dataset
-</h2>
-
-<form action="/upload_csv" method="POST" enctype="multipart/form-data">
-
-<label class="upload-area">
-<strong>Click to choose file</strong>
-<br>
-<span style="font-size:13px;color:#6b7280;">or drag and drop</span>
-
-<input type="file" name="dataset" id="fileInput" required>
-</label>
-
-<p class="support-text">
-Supported formats: CSV, XLSX
-</p>
-
-<div class="file-name" id="fileName">
-No file selected
-</div>
-
-<button type="submit">
-Upload Dataset
-</button>
-
-</form>
-
-<div class="dataset-info">
-
-<strong>Dataset Requirements:</strong>
-
-<ul>
-<li>study_hours_per_day</li>
-<li>attendance_percentage</li>
-<li>screen_time</li>
-<li>entertainment_hours</li>
-<li>stress_level</li>
-<li>exam_anxiety</li>
-<li>previous_gpa</li>
-<li>motivation_level</li>
-<li>major (optional)</li>
-</ul>
+    <div class="dataset-info">
+      <strong style="color: var(--text-main);">Required Dataset Columns:</strong>
+      <ul>
+        <li>study_hours_per_day</li>
+        <li>attendance_percentage</li>
+        <li>screen_time</li>
+        <li>entertainment_hours</li>
+        <li>stress_level</li>
+        <li>exam_anxiety</li>
+        <li>previous_gpa</li>
+        <li>motivation_level</li>
+        <li>major (optional)</li>
+      </ul>
+    </div>
+  </div>
 
 </div>
-</div>
-
-</div>
-
 
 <script>
-
-/* show selected file name */
-
-document.getElementById("fileInput").addEventListener("change", function(){
-
-if(this.files.length > 0){
-
-document.getElementById("fileName").innerText =
-"Selected: " + this.files[0].name;
-
-}
-
-});
-
+  document.getElementById("fileInput").addEventListener("change", function(){
+    if(this.files.length > 0) {
+      document.getElementById("fileName").innerText = "Selected: " + this.files[0].name;
+    } else {
+      document.getElementById("fileName").innerText = "No file selected";
+    }
+  });
 </script>
-
 
 </body>
 </html>

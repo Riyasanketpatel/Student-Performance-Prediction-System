@@ -1,151 +1,108 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Edit Student</title>
-
-<style>
-
-body{
-font-family:Arial;
-background:#f4f6f9;
-margin:0;
-}
-
-.container{
-width:60%;
-margin:auto;
-padding:40px;
-}
-
-h1{
-text-align:center;
-margin-bottom:30px;
-}
-
-.card{
-background:white;
-padding:35px;
-border-radius:10px;
-box-shadow:0px 3px 10px rgba(0,0,0,0.1);
-}
-
-.form-group{
-margin-bottom:15px;
-}
-
-label{
-font-weight:bold;
-}
-
-input,select{
-width:100%;
-padding:10px;
-margin-top:5px;
-border-radius:5px;
-border:1px solid #ccc;
-}
-
-button{
-margin-top:20px;
-padding:12px;
-width:100%;
-background:#28a745;
-color:white;
-border:none;
-border-radius:6px;
-font-size:16px;
-cursor:pointer;
-}
-
-button:hover{
-background:#1e7e34;
-}
-
-</style>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 </head>
+<body class="animate-fade-in">
 
-<body>
+<nav class="top-nav">
+  <div class="nav-links">
+    <a href="/view_students" class="btn btn-secondary">← Back to Directory</a>
+  </div>
+  <a href="/dashboard" class="nav-brand">Academic Analyzer</a>
+</nav>
 
-<div class="container">
+<div class="container" style="max-width: 800px;">
+  
+  <div style="text-align: center; margin-bottom: 40px; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px;">
+    <h1 style="margin: 0; font-size: 2.2rem; color: var(--text-main);">Edit Student</h1>
+    <p style="margin: 10px 0 0 0; color: var(--text-muted); font-size: 1.1rem;">Update academic records for {{ student['name'] }}.</p>
+  </div>
 
-<h1 style="position:relative; text-align:center;">
-<a href="/upload" style="position:absolute; left:20px; text-decoration:none; color:#333; font-size:26px; font-weight:bold;">⮜</a>
-Edit Student
-</h1>
+  <div class="glass-card">
+    <form action="/update_student/{{index}}" method="POST">
+      
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input class="form-control" type="text" name="name" value="{{ student['name'] }}" required>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Gender</label>
+          <select class="form-control" name="gender">
+            <option {{'selected' if student.gender=='Female'}}>Female</option>
+            <option {{'selected' if student.gender=='Male'}}>Male</option>
+          </select>
+        </div>
+      </div>
 
-<div class="card">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="form-group">
+          <label class="form-label">Study Hours (Per Day)</label>
+          <input class="form-control" type="number" step="any" name="study_hours_per_day" value="{{student.study_hours_per_day}}">
+        </div>
 
-<form action="/update_student/{{index}}" method="POST">
+        <div class="form-group">
+          <label class="form-label">Attendance (%)</label>
+          <input class="form-control" type="number" step="any" name="attendance_percentage" value="{{student.attendance_percentage}}">
+        </div>
+      </div>
 
-<div class="form-group">
-<label>Name</label>
-<input type="text" name="name" value="{{ student['name'] }}" required>
-</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="form-group">
+          <label class="form-label">Screen Time (Hours)</label>
+          <input class="form-control" type="number" step="any" name="screen_time" value="{{student.screen_time}}">
+        </div>
 
-<div class="form-group">
-<label>Gender</label>
-<select name="gender">
-<option {{'selected' if student.gender=='Female'}}>Female</option>
-<option {{'selected' if student.gender=='Male'}}>Male</option>
-</select>
-</div>
+        <div class="form-group">
+          <label class="form-label">Entertainment Hours</label>
+          <input class="form-control" type="number" step="any" name="entertainment_hours" value="{{student.entertainment_hours}}">
+        </div>
+      </div>
 
-<div class="form-group">
-<label>Study Hours Per Day</label>
-<input type="number" step="any" name="study_hours_per_day" value="{{student.study_hours_per_day}}">
-</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="form-group">
+          <label class="form-label">Stress Level (1-10)</label>
+          <input class="form-control" type="number" step="any" name="stress_level" value="{{student.stress_level}}">
+        </div>
 
-<div class="form-group">
-<label>Attendance Percentage</label>
-<input type="number" step="any" name="attendance_percentage" value="{{student.attendance_percentage}}">
-</div>
+        <div class="form-group">
+          <label class="form-label">Motivation Level (1-10)</label>
+          <input class="form-control" type="number" step="any" name="motivation_level" value="{{student.motivation_level}}">
+        </div>
+      </div>
 
-<div class="form-group">
-<label>Screen Time Hours</label>
-<input type="number" step="any" name="screen_time_hours" value="{{student.screen_time_hours}}">
-</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+        <div class="form-group">
+          <label class="form-label">Exam Anxiety Score (1-10)</label>
+          <input class="form-control" type="number" step="any" name="exam_anxiety_score" value="{{student.exam_anxiety_score}}">
+        </div>
 
-<div class="form-group">
-<label>Entertainment Hours</label>
-<input type="number" step="any" name="entertainment_hours" value="{{student.entertainment_hours}}">
-</div>
+        <div class="form-group">
+          <label class="form-label">Major</label>
+          <select class="form-control" name="major">
+            <option {{'selected' if student.major=='Science'}}>Science</option>
+            <option {{'selected' if student.major=='Commerce'}}>Commerce</option>
+            <option {{'selected' if student.major=='Arts'}}>Arts</option>
+            <option {{'selected' if student.major=='Engineering'}}>Engineering</option>
+            <option {{'selected' if student.major=='Business'}}>Business</option>
+          </select>
+        </div>
+      </div>
 
-<div class="form-group">
-<label>Stress Level</label>
-<input type="number" step="any" name="stress_level" value="{{student.stress_level}}">
-</div>
+      <div class="form-group">
+        <label class="form-label">Exam Score (0-100)</label>
+        <input class="form-control" type="number" step="any" name="exam_score" value="{{student.exam_score}}">
+      </div>
 
-<div class="form-group">
-<label>Motivation Level</label>
-<input type="number" step="any" name="motivation_level" value="{{student.motivation_level}}">
-</div>
+      <button type="submit" class="btn btn-primary w-full mt-4" style="padding: 14px; background: linear-gradient(135deg, var(--success), #059669); box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);">Update Student Record</button>
 
-<div class="form-group">
-<label>Exam Anxiety</label>
-<input type="number" step="any" name="exam_anxiety" value="{{student.exam_anxiety}}">
-</div>
-
-<div class="form-group">
-<label>Major</label>
-<select name="major">
-<option {{'selected' if student.major=='Science'}}>Science</option>
-<option {{'selected' if student.major=='Commerce'}}>Commerce</option>
-<option {{'selected' if student.major=='Arts'}}>Arts</option>
-<option {{'selected' if student.major=='Engineering'}}>Engineering</option>
-<option {{'selected' if student.major=='Business'}}>Business</option>
-</select>
-</div>
-
-<div class="form-group">
-<label>Exam Score</label>
-<input type="number" step="any" name="exam_score" value="{{student.exam_score}}">
-</div>
-
-<button type="submit">Update Student</button>
-
-</form>
-
-</div>
+    </form>
+  </div>
 
 </div>
 

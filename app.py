@@ -23,6 +23,20 @@ USERS = {
     "analyst": "data123"
 }
 
+# ---------------- DOWNLOAD CSV TEMPLATE ---------------- #
+
+@app.route("/download_template")
+def download_template():
+    columns = [
+        "name", "gender", "study_hours_per_day", "attendance_percentage",
+        "screen_time_hours", "entertainment_hours", "stress_level",
+        "motivation_level", "exam_anxiety_score", "previous_gpa", "major", "exam_score"
+    ]
+    df_template = pd.DataFrame(columns=columns)
+    temp_path = "Student_Data_Template.csv"
+    df_template.to_csv(temp_path, index=False)
+    return send_file(temp_path, as_attachment=True)
+
 # ---------------- LOGIN ---------------- #
 
 @app.route("/", methods=["GET", "POST"])
@@ -59,9 +73,14 @@ def dashboard():
     df = pd.read_csv(DATA_FILE)
 
     total_students = len(df)
-    avg_marks = round(df["exam_score"].mean(), 2)
-    avg_study_hours = round(df["study_hours_per_day"].mean(), 2)
-    avg_attendance = round(df["attendance_percentage"].mean(), 2)
+    
+    if "exam_score" in df.columns:
+        avg_marks = round(df["exam_score"].mean(), 2)
+    else:
+        avg_marks = 0
+        
+    avg_study_hours = round(df["study_hours_per_day"].mean(), 2) if "study_hours_per_day" in df.columns else 0
+    avg_attendance = round(df["attendance_percentage"].mean(), 2) if "attendance_percentage" in df.columns else 0
 
     return render_template(
         "dashboard.html",
@@ -189,7 +208,7 @@ def save_student():
         "entertainment_hours": float(request.form["entertainment_hours"]),
         "stress_level": float(request.form["stress_level"]),
         "motivation_level": float(request.form["motivation_level"]),
-        "exam_anxiety_score": float(request.form["exam_anxiety"]),
+        "exam_anxiety_score": float(request.form["exam_anxiety_score"]),
         "major": request.form["major"],
         "exam_score": float(request.form["exam_score"]),
         "source": "Manual"
@@ -229,19 +248,6 @@ def edit_student(index):
     student = df.iloc[index].to_dict()
 
     return render_template("edit_student.html", student=student, index=index)
-# ---------------- DELETE STUDENTS PAGE ---------------- #
-
-@app.route("/delete_students")
-def delete_students():
-
-    if not os.path.exists(DATA_FILE):
-        return render_template("delete_students.html", students=[])
-
-    df = pd.read_csv(DATA_FILE)
-
-    students = df.to_dict(orient="records")
-
-    return render_template("delete_students.html", students=students)
 
 # ---------------- DELETE STUDENT ---------------- #
 
@@ -293,157 +299,114 @@ def eda():
         return redirect("/upload")
 
     df = pd.read_csv(DATA_FILE)
-        # correlation with exam score
     corr = df.corr(numeric_only=True)["exam_score"].sort_values(ascending=False)
-    
     df.fillna(0, inplace=True)
 
     insights = []
-
     for feature, value in corr.items():
+        if feature == "exam_score": continue
+        if value > 0.5: insights.append(f"{feature.replace('_',' ').title()} strongly increases Exam Score ({value:.2f})")
+        elif value > 0.2: insights.append(f"{feature.replace('_',' ').title()} moderately increases Exam Score ({value:.2f})")
+        elif value < -0.5: insights.append(f"{feature.replace('_',' ').title()} strongly decreases Exam Score ({value:.2f})")
+        elif value < -0.2: insights.append(f"{feature.replace('_',' ').title()} moderately decreases Exam Score ({value:.2f})")
 
-        if feature == "exam_score":
-            continue
-
-        if value > 0.5:
-            insights.append(f"{feature.replace('_',' ').title()} strongly increases Exam Score ({value:.2f})")
-
-        elif value > 0.2:
-            insights.append(f"{feature.replace('_',' ').title()} moderately increases Exam Score ({value:.2f})")
-
-        elif value < -0.5:
-            insights.append(f"{feature.replace('_',' ').title()} strongly decreases Exam Score ({value:.2f})")
-
-        elif value < -0.2:
-            insights.append(f"{feature.replace('_',' ').title()} moderately decreases Exam Score ({value:.2f})")
-
-    # Graph 1 - Study Hours vs Score (Regression)
-    fig1 = px.scatter(
-        df,
-        x="study_hours_per_day",
-        y="exam_score",
-        trendline="ols",
-        opacity=0.5,
-        trendline_color_override="red",
-        title="Study Hours vs Exam Score"
+    layout_config = dict(
+        margin=dict(l=20, r=20, t=90, b=20), 
+        paper_bgcolor="rgba(0,0,0,0)", 
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="Outfit, sans-serif", color="#1e293b", size=13),
+        title_font=dict(size=18, color="#0f172a"),
+        title_x=0.5,
+        title_y=0.95,
+        hoverlabel=dict(bgcolor="white", font_size=13, font_family="Outfit")
     )
 
-    fig1.update_layout(width=900, height=500)
+    # 1. Bubble Chart (Attendance vs Score)
+    if "attendance_percentage" in df.columns and "major" in df.columns:
+        fig1 = px.scatter(df, x="attendance_percentage", y="exam_score", size="study_hours_per_day", color="major", hover_name="major", size_max=20, opacity=0.8, title="Performance vs Attendance Overview")
+    elif "attendance_percentage" in df.columns:
+        fig1 = px.scatter(df, x="attendance_percentage", y="exam_score", title="Performance vs Attendance")
+    else:
+        fig1 = px.histogram(df, x="exam_score", marginal="violin", title="Exam Score Distribution")
+    fig1.update_layout(**layout_config)
 
-    # Graph 2 - Attendance vs Score
-    fig2 = px.scatter(
-        df,
-        x="attendance_percentage",
-        y="exam_score",
-        trendline="ols",
-        opacity=0.5,
-        trendline_color_override="red",
-        title="Attendance vs Exam Score"
-    )
+    # 2. Average Score by Major (Bar Chart)
+    import plotly.graph_objects as go
+    if "major" in df.columns:
+        avg_scores = df.groupby("major")["exam_score"].mean().reset_index()
+        fig2 = px.bar(avg_scores, x="major", y="exam_score", color="major", title="Average Exam Score by Major", text_auto=".1f")
+        fig2.update_traces(textfont_size=12, textangle=0, textposition="outside", cliponaxis=False)
+        fig2.update_layout(**layout_config, showlegend=False)
+    else:
+        fig2 = go.Figure()
+        fig2.add_annotation(text="Major column not included in dataset.", xref="paper", yref="paper", x=0.5, y=0.5, showarrow=False, font=dict(size=16, color="#64748b"))
+        fig2.update_layout(**layout_config, title="Average Exam Score by Major")
 
-    fig2.update_layout(width=900, height=500)
+    # 3. Study Hours Distribution
+    if "major" in df.columns:
+        fig3 = px.histogram(df, x="study_hours_per_day", color="major", nbins=30, title="Study Hours Distribution by Major", color_discrete_sequence=px.colors.qualitative.Bold)
+    else:
+        fig3 = px.histogram(df, x="study_hours_per_day", nbins=30, title="Study Hours Distribution", color_discrete_sequence=['#10b981'])
+    fig3.update_layout(**layout_config)
 
-    # Graph 3 - Stress vs Score
-    fig3 = px.scatter(
-        df,
-        x="stress_level",
-        y="exam_score",
-        trendline="ols",
-        opacity=0.5,
-        trendline_color_override="red",
-        title="Stress Level vs Exam Score"
-    )
+    # 4. Stress Level Impact
+    fig4 = px.box(df, x="stress_level", y="exam_score", color="stress_level", title="Stress Level Impact on Score", color_discrete_sequence=px.colors.qualitative.Pastel)
+    fig4.update_layout(**layout_config)
 
-    fig3.update_layout(width=900, height=500)
+    # 5. Screen Time vs Score
+    if "screen_time" in df.columns:
+        df["screen_rounded"] = df["screen_time"].apply(lambda x: f"{round(x)} hrs")
+        fig5 = px.box(df, x="screen_rounded", y="exam_score", color="screen_rounded", title="Score Distribution across Screen Time", category_orders={"screen_rounded": [f"{i} hrs" for i in range(1, 15)]})
+    else:
+        fig5 = go.Figure()
+        fig5.add_annotation(text="Screen Time column not included.", xref="paper", yref="paper", x=0.5, y=0.5, showarrow=False, font=dict(size=16, color="#64748b"))
+        fig5.update_layout(title="Score Distribution by Screen Time")
+    fig5.update_layout(**layout_config)
 
-    # Graph 4 - Screen Time vs Score
-    fig4 = px.scatter(
-        df,
-        x="screen_time",
-        y="exam_score",
-        trendline="ols",
-        opacity=0.5,
-        trendline_color_override="red",
-        title="Screen Time vs Exam Score"
-    )
+    # 6. Motivation level vs Score
+    if "motivation_level" in df.columns:
+        fig6 = px.scatter(df, x="motivation_level", y="exam_score", opacity=0.6, title="Motivation Level vs Exam Score", color_discrete_sequence=['#f59e0b'], trendline="ols", trendline_color_override="#ef4444")
+    else:
+        fig6 = px.histogram(df, x="exam_score", title="Exam Score Dist", color_discrete_sequence=['#f59e0b'])
+    fig6.update_layout(**layout_config)
 
-    fig4.update_layout(width=900, height=500)
+    # 7. Study vs Performance Density Map
+    fig7 = px.density_heatmap(df, x="study_hours_per_day", y="exam_score", title="Study Time vs Performance Density", color_continuous_scale="Sunsetdark")
+    fig7.update_layout(**layout_config)
     
-    # Graph 5 - Motivation level vs Score
-    fig5 = px.scatter(
-        df,
-        x="motivation_level",
-        y="exam_score",
-        trendline="ols",
-        opacity=0.5,
-        trendline_color_override="red",
-        title="motivation level vs Exam Score"
-    )
+    # 8. Student Distribution Pie Chart
+    if "major" in df.columns:
+        fig8 = px.pie(df, names="major", title="Student Distribution by Major", color_discrete_sequence=px.colors.qualitative.Set3, hole=0.3)
+        pie_layout = layout_config.copy()
+        pie_layout["margin"] = dict(l=20, r=20, t=100, b=20)
+        fig8.update_layout(**pie_layout)
+    else:
+        fig8 = go.Figure()
+        fig8.add_annotation(text="Major column not included in dataset.", xref="paper", yref="paper", x=0.5, y=0.5, showarrow=False, font=dict(size=16, color="#64748b"))
+        fig8.update_layout(**layout_config, title="Student Distribution by Major")
 
-    fig5.update_layout(width=900, height=500)
+    # 9. Study Hours vs Attendance
+    if "study_hours_per_day" in df.columns and "attendance_percentage" in df.columns:
+        fig9 = px.scatter(df, x="study_hours_per_day", y="attendance_percentage", opacity=0.6, title="Study Hours vs Attendance", color_discrete_sequence=['#14b8a6'], trendline="ols", trendline_color_override="#0f766e")
+    else:
+        fig9 = px.histogram(df, x="exam_score", title="Overall Performance Insights")
+    fig9.update_layout(**layout_config)
 
-    # Graph 6 - Score Distribution
-    fig6 = px.histogram(
-        df,
-        x="exam_score",
-        nbins=50,
-        title="Exam Score Distribution"
-    )
-
-    fig6.update_layout(width=900, height=500)
-    
-    #
-    fig7 = px.box(
-    df,
-    x="stress_level",
-    y="exam_score",
-    title="Stress Level vs Exam Score Distribution"
-    )
-    
-    fig7.update_layout(width=900, height=500)
-    
-    #
-    fig8 = px.histogram(
-    df,
-    x="study_hours_per_day",
-    nbins=30,
-    title="Study Hours Distribution"
-    )
-    
-    fig8.update_layout(width=900, height=500)
-    
-    #
-    fig9 = px.box(
-    df,
-    x="major",
-    y="exam_score",
-    title="Exam Score Distribution by Major"
-    )
-    
-    fig9.update_layout(width=900, height=500)
-
-    chart1 = Markup(fig1.to_html(full_html=False))
-    chart2 = Markup(fig2.to_html(full_html=False))
-    chart3 = Markup(fig3.to_html(full_html=False))
-    chart4 = Markup(fig4.to_html(full_html=False))
-    chart5 = Markup(fig5.to_html(full_html=False))
-    chart6 = Markup(fig6.to_html(full_html=False))
-    chart7 = Markup(fig7.to_html(full_html=False))
-    chart8 = Markup(fig8.to_html(full_html=False))
-    chart9 = Markup(fig9.to_html(full_html=False))
+    chart1 = Markup(fig1.to_html(full_html=False, config={'displayModeBar': False}))
+    chart2 = Markup(fig2.to_html(full_html=False, config={'displayModeBar': False}))
+    chart3 = Markup(fig3.to_html(full_html=False, config={'displayModeBar': False}))
+    chart4 = Markup(fig4.to_html(full_html=False, config={'displayModeBar': False}))
+    chart5 = Markup(fig5.to_html(full_html=False, config={'displayModeBar': False}))
+    chart6 = Markup(fig6.to_html(full_html=False, config={'displayModeBar': False}))
+    chart7 = Markup(fig7.to_html(full_html=False, config={'displayModeBar': False}))
+    chart8 = Markup(fig8.to_html(full_html=False, config={'displayModeBar': False}))
+    chart9 = Markup(fig9.to_html(full_html=False, config={'displayModeBar': False}))
 
     return render_template(
         "eda.html",
-        chart1=chart1,
-        chart2=chart2,
-        chart3=chart3,
-        chart4=chart4,
-        chart5=chart5,
-        chart6=chart6,
-        chart7=chart7,
-        chart8=chart8,
-        chart9=chart9,
-        insights=insights
+        chart1=chart1, chart2=chart2, chart3=chart3, chart4=chart4,
+        chart5=chart5, chart6=chart6, chart7=chart7, chart8=chart8,
+        chart9=chart9, insights=insights
     )
 
 # ---------------- PREDICTION HOME ---------------- #
@@ -584,6 +547,15 @@ def bulk_predict():
 
     else:
         return "Unsupported file format"
+
+    # Create a copy for processing to avoid polluting the output
+    df_process = df.copy()
+
+    # Rename specific columns to match the training data requirements
+    df_process.rename(columns={
+        "screen_time_hours": "screen_time",
+        "exam_anxiety": "exam_anxiety_score"
+    }, inplace=True)
     
     required_columns = [
     "study_hours_per_day",
@@ -593,34 +565,35 @@ def bulk_predict():
     "stress_level",
     "exam_anxiety_score",
     "previous_gpa",
-    "motivation_level",
-    "major"
+    "motivation_level"
     ]
 
     for col in required_columns:
-        if col not in df.columns:
-            df[col] = 0
+        if col not in df_process.columns:
+            df_process[col] = 0
+            
+    # Handle missing numeric values safely
+    df_process[required_columns] = df_process[required_columns].apply(pd.to_numeric, errors='coerce').fillna(0)
     
-    # Remove exam_score column
-    if "exam_score" in df.columns:
-        df = df.drop("exam_score", axis=1)
+    # Remove exam_score column if present in processing
+    if "exam_score" in df_process.columns:
+        df_process = df_process.drop("exam_score", axis=1)
 
     # Merge entertainment columns if needed
-    if "social_media_hours" not in df.columns:
-        df["social_media_hours"] = df["entertainment_hours"] / 2
+    if "social_media_hours" not in df_process.columns:
+        df_process["social_media_hours"] = df_process["entertainment_hours"] / 2
 
-    if "netflix_hours" not in df.columns:
-        df["netflix_hours"] = df["entertainment_hours"] / 2
+    if "netflix_hours" not in df_process.columns:
+        df_process["netflix_hours"] = df_process["entertainment_hours"] / 2
 
     # GPA conversion
-    if "previous_gpa" in df.columns:
-
-        df["previous_gpa"] = df["previous_gpa"].apply(
+    if "previous_gpa" in df_process.columns:
+        df_process["previous_gpa"] = df_process["previous_gpa"].apply(
             lambda x: (x/10)*4 if x > 4 else x
         )
 
     # Encoding
-    df_encoded = pd.get_dummies(df)
+    df_encoded = pd.get_dummies(df_process)
 
     # Align columns
     model_input = df_encoded.reindex(columns=columns, fill_value=0)
@@ -632,21 +605,28 @@ def bulk_predict():
     predictions = model.predict(scaled_data)
 
     # Convert to exam score scale
-    df["predicted_exam_score"] = predictions.clip(0,100)
+    predicted_scores = predictions.clip(0,100)
+
+    # Ensure output dataset has exactly one column named 'exam_score' and no previous predicted results
+    if "exam_score" in df.columns:
+        df = df.drop("exam_score", axis=1)
+    if "predicted_exam_score" in df.columns:
+        df = df.drop("predicted_exam_score", axis=1)
+
+    df["exam_score"] = np.round(predicted_scores, 2)
 
     # Save output
     output_file = "predicted_results.csv"
 
     if os.path.exists(output_file):
-
         old_results = pd.read_csv(output_file)
-
+        # Prevent column duplicated if old results had different name
+        if "predicted_exam_score" in old_results.columns:
+            old_results.rename(columns={"predicted_exam_score": "exam_score"}, inplace=True)
+            
         combined = pd.concat([old_results, df], ignore_index=True)
-
         combined.drop_duplicates(inplace=True)
-
         combined.to_csv(output_file, index=False)
-
     else:
         df.to_csv(output_file, index=False)
 
@@ -667,6 +647,17 @@ def download_result():
         "predicted_results.csv",
         as_attachment=True
     )
+
+# =========================================================
+# CLEAR PREDICTIONS
+# =========================================================
+
+@app.route("/clear_predictions")
+def clear_predictions():
+    if os.path.exists("predicted_results.csv"):
+        os.remove("predicted_results.csv")
+    return redirect("/result?msg=deleted")
+
     
 #----------------------RESULT-----------------------------#    
 @app.route("/result")
@@ -677,25 +668,45 @@ def results():
 
     df = pd.read_csv("predicted_results.csv")
 
+    # In case previous results had the old column name
+    if "predicted_exam_score" in df.columns and "exam_score" not in df.columns:
+        df.rename(columns={"predicted_exam_score": "exam_score"}, inplace=True)
+
+    if "exam_score" not in df.columns:
+        return render_template("results.html", data_available=False)
+
     total_predictions = len(df)
-    avg_score = round(df["predicted_exam_score"].mean(), 2)
+    avg_score = round(df["exam_score"].mean(), 2)
 
-    excellent = len(df[df["predicted_exam_score"] >= 80])
+    excellent = len(df[df["exam_score"] >= 80])
 
-    good = len(df[(df["predicted_exam_score"] >= 60) & (df["predicted_exam_score"] < 80)])
+    good = len(df[(df["exam_score"] >= 60) & (df["exam_score"] < 80)])
 
-    average = len(df[(df["predicted_exam_score"] >= 40) & (df["predicted_exam_score"] < 60)])
+    average = len(df[(df["exam_score"] >= 40) & (df["exam_score"] < 60)])
 
-    poor = len(df[df["predicted_exam_score"] < 40])
+    poor = len(df[df["exam_score"] < 40])
 
     fig = px.histogram(
         df,
-        x="predicted_exam_score",
+        x="exam_score",
         nbins=30,
-        title="Predicted Score Distribution"
+        title="Predicted Score Distribution",
+        color_discrete_sequence=['#3b82f6']
     )
 
-    chart = Markup(fig.to_html(full_html=False))
+    layout_config = dict(
+        margin=dict(l=20, r=20, t=80, b=20), 
+        paper_bgcolor="rgba(0,0,0,0)", 
+        plot_bgcolor="rgba(0,0,0,0)",
+        font=dict(family="Outfit, sans-serif", color="#1e293b", size=13),
+        title_font=dict(size=18, color="#0f172a"),
+        title_x=0.5,
+        title_y=0.95,
+        hoverlabel=dict(bgcolor="white", font_size=13, font_family="Outfit")
+    )
+
+    fig.update_layout(**layout_config)
+    chart = Markup(fig.to_html(full_html=False, config={'displayModeBar': False}))
     
     category_data = {
     "Category": ["Excellent", "Good", "Average", "Needs Improvement"],
@@ -708,10 +719,13 @@ def results():
         cat_df,
         names="Category",
         values="Count",
-        title="Student Performance Distribution"
+        title="Student Performance Distribution",
+        color_discrete_sequence=px.colors.qualitative.Pastel,
+        hole=0.3
     )
 
-    pie_chart = Markup(fig2.to_html(full_html=False))
+    fig2.update_layout(**layout_config)
+    pie_chart = Markup(fig2.to_html(full_html=False, config={'displayModeBar': False}))
 
     return render_template(
     "results.html",

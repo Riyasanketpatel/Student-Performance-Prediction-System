@@ -1,155 +1,117 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Student Performance System - Login</title>
-
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 <style>
-
-body{
-font-family: Arial, Helvetica, sans-serif;
-margin:0;
-height:100vh;
-display:flex;
-}
-
-/* LEFT SIDE INFO */
-
-.left{
-width:50%;
-background:linear-gradient(135deg,#4f46e5,#3b82f6);
-color:white;
-display:flex;
-flex-direction:column;
-justify-content:center;
-padding:60px;
-}
-
-.left h1{
-font-size:40px;
-margin-bottom:20px;
-}
-
-.left p{
-font-size:18px;
-line-height:1.6;
-opacity:0.95;
-}
-
-/* RIGHT SIDE LOGIN */
-
-.right{
-width:50%;
-background:#f4f6f9;
-display:flex;
-justify-content:center;
-align-items:center;
-}
-
-/* LOGIN CARD */
-
-.login-box{
-background:white;
-padding:45px;
-width:350px;
-border-radius:12px;
-box-shadow:0 10px 25px rgba(0,0,0,0.1);
-}
-
-.login-box h2{
-text-align:center;
-margin-bottom:30px;
-}
-
-/* INPUT */
-
-input{
-width:100%;
-padding:12px;
-margin-bottom:15px;
-border-radius:6px;
-border:1px solid #ccc;
-font-size:14px;
-}
-
-/* BUTTON */
-
-button{
-width:100%;
-padding:12px;
-background:#3b82f6;
-border:none;
-color:white;
-font-size:16px;
-border-radius:6px;
-cursor:pointer;
-transition:0.3s;
-}
-
-button:hover{
-background:#2563eb;
-}
-
-.error{
-color:red;
-text-align:center;
-margin-top:10px;
-}
-
-.system-name{
-font-weight:bold;
-font-size:34px;
-margin-bottom:40px;
-line-height:1.3;
-letter-spacing:1px;
-}
-
+  body {
+    background: linear-gradient(135deg, #e2e8f0 0%, #ffffff 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .login-wrapper {
+    display: flex;
+    width: 900px;
+    max-width: 95%;
+    background: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    animation: fadeIn 0.8s ease-out;
+  }
+  .login-left {
+    width: 50%;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 60px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .login-left::before {
+    content: '';
+    position: absolute;
+    top: -50px; left: -50px;
+    width: 250px; height: 250px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .login-left::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; right: -80px;
+    width: 300px; height: 300px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 50%;
+  }
+  .login-left h1 {
+    color: white;
+    font-size: 2.2rem;
+    margin-bottom: 20px;
+    position: relative;
+    z-index: 1;
+  }
+  .login-left p {
+    color: rgba(255,255,255,0.9);
+    font-size: 1.05rem;
+    position: relative;
+    z-index: 1;
+  }
+  .login-right {
+    width: 50%;
+    padding: 60px 50px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: white;
+  }
+  .login-right h2 {
+    margin-bottom: 30px;
+    color: var(--text-main);
+    text-align: center;
+  }
+  .error { color: var(--danger); text-align: center; margin-top: 15px; font-weight: 500;}
+  
+  @media (max-width: 768px) {
+    .login-wrapper { flex-direction: column; width: 100%; margin: 20px;}
+    .login-left, .login-right { width: 100%; padding: 40px 30px; }
+  }
 </style>
 </head>
-
 <body>
 
-<!-- LEFT SIDE -->
-
-<div class="left">
-
-<div class="system-name">
-Student Performance 
-Prediction System
-</div>
-
-<h1>Smart Academic Analytics</h1>
-
-<p>
-This system analyzes student habits such as study hours, attendance,
-stress levels, and motivation to predict academic performance and
-provide insights for improvement.
-</p>
-
-</div>
-
-
-<!-- RIGHT SIDE -->
-
-<div class="right">
-
-<div class="login-box">
-
-<h2>Login</h2>
-
-<form method="POST">
-
-<input type="text" name="username" placeholder="Username" required>
-
-<input type="password" name="password" placeholder="Password" required>
-
-<button type="submit">Login</button>
-
-</form>
-
-<p class="error">{{error}}</p>
-
-</div>
-
+<div class="login-wrapper">
+  <div class="login-left">
+    <div style="font-weight:700; font-size:1.1rem; margin-bottom: 40px; letter-spacing: 2px; text-transform: uppercase;">
+      Performance Predictor
+    </div>
+    <h1>Smart Academic Analytics</h1>
+    <p>Analyze student habits such as study hours, attendance, stress levels, and motivation to predict academic performance and provide insights for improvement.</p>
+  </div>
+  
+  <div class="login-right">
+    <h2>Welcome Back</h2>
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input class="form-control" type="text" id="username" name="username" placeholder="Enter username" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input class="form-control" type="password" id="password" name="password" placeholder="Enter password" required>
+      </div>
+      <button class="btn btn-primary w-full" type="submit" style="margin-top:10px;">Login securely</button>
+    </form>
+    {% if error %}
+    <p class="error">{{error}}</p>
+    {% endif %}
+  </div>
 </div>
 
 </body>

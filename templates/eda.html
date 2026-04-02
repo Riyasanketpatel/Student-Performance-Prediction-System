@@ -1,121 +1,189 @@
 <!DOCTYPE html>
-<html>
-
+<html lang="en">
 <head>
-<title>EDA Analysis</title>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exploratory Data Analysis</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
 <style>
-
-body{
-font-family:Arial, Helvetica, sans-serif;
-background:#f4f6f9;
-margin:0;
-padding:0;
-}
-
-/* page container */
-
-.container{
-width:95%;
-margin:auto;
-padding:40px;
-}
-
-/* header */
-
-.header{
-display:flex;
-align-items:center;
-margin-bottom:40px;
-}
-
-.header a{
-text-decoration:none;
-font-size:26px;
-font-weight:bold;
-color:#333;
-margin-right:20px;
-}
-
-.header h1{
-margin:0;
-}
-
-/* graph cards */
-
-.graph-card{
-background:white;
-padding:25px;
-margin-bottom:40px;
-border-radius:12px;
-box-shadow:0 6px 18px rgba(0,0,0,0.08);
-}
-
+  .insights-panel {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 30px 40px;
+    border-radius: var(--radius-lg);
+    margin-bottom: 40px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+  }
+  .insights-panel::before {
+    content: '';
+    position: absolute;
+    top: -50px; right: -50px;
+    width: 200px; height: 200px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 50%;
+  }
+  .insights-panel h2 {
+    color: white;
+    margin-bottom: 20px;
+    font-size: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .insights-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 15px;
+  }
+  .insights-list li {
+    background: rgba(255,255,255,0.15);
+    padding: 12px 20px;
+    border-radius: var(--radius-md);
+    font-size: 0.95rem;
+    font-weight: 500;
+    position: relative;
+    padding-left: 40px;
+  }
+  .insights-list li::before {
+    content: '💡';
+    position: absolute;
+    left: 15px;
+    top: 12px;
+  }
+  .graph-container {
+    background: white;
+    padding: 20px;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    margin-bottom: 30px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
 </style>
 </head>
+<body class="animate-fade-in">
 
-<body>
+<nav class="top-nav">
+  <div class="nav-links">
+    <a href="/dashboard" class="btn btn-secondary">← Back to Dashboard</a>
+  </div>
+  <a href="/dashboard" class="nav-brand">Academic Analyzer</a>
+</nav>
 
-<div class="container">
+<div class="container" style="max-width: 1200px;">
 
-<div class="header">
-<a href="/dashboard">⮜</a>
-<h1>Exploratory Data Analysis</h1>
+  <div style="text-align: center; margin-bottom: 40px; border-bottom: 2px solid #e2e8f0; padding-bottom: 20px;">
+    <h1 style="margin: 0; font-size: 2.2rem; color: var(--text-main);">Exploratory Data Analysis</h1>
+  </div>
+
+  {% if insights %}
+  <div class="insights-panel">
+    <h2><span>✨</span> Key AI Insights</h2>
+    <ul class="insights-list">
+      {% for i in insights %}
+      <li>{{i}}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <h2 style="font-size: 1.5rem; margin: 0; color: var(--text-main);">Visual Analytics</h2>
+    <select id="chartFilter" onchange="filterCharts()" style="padding: 10px 20px; border-radius: 8px; border: 1px solid #cbd5e1; font-family: 'Outfit'; font-size: 1rem; cursor: pointer; background: white; outline: none; box-shadow: 0 2px 4px rgba(0,0,0,0.05);">
+      <option value="all">Show All Charts in Grid</option>
+      <option value="1">Performance vs Attendance</option>
+      <option value="2">Average Score by Major</option>
+      <option value="3">Study Hours Distribution</option>
+      <option value="4">Stress Level Impact</option>
+      <option value="5">Screen Time vs Exam Score</option>
+      <option value="6">Motivation Level vs Exam Score</option>
+      <option value="7">Study Time vs Performance Density</option>
+      <option value="8">Student Distribution by Major</option>
+      <option value="9">Study Hours vs Attendance</option>
+    </select>
+  </div>
+
+  <div class="graphs-grid" id="chartsContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(500px, 1fr)); gap: 30px; margin-bottom: 60px;">
+    
+    <div class="glass-card chart-card" data-chart="1" style="padding: 24px;">
+      <div style="width: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        {{chart1|safe}}
+      </div>
+    </div>
+    
+    <div class="glass-card chart-card" data-chart="2" style="padding: 24px;">
+      <div style="width: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        {{chart2|safe}}
+      </div>
+    </div>
+    
+    <div class="glass-card chart-card" data-chart="3" style="padding: 24px;">
+      <div style="width: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        {{chart3|safe}}
+      </div>
+    </div>
+    
+    <div class="glass-card chart-card" data-chart="4" style="padding: 24px;">
+      <div style="width: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        {{chart4|safe}}
+      </div>
+    </div>
+    
+    <div class="glass-card chart-card" data-chart="5" style="padding: 24px;">
+      <div style="width: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        {{chart5|safe}}
+      </div>
+    </div>
+    
+    <div class="glass-card chart-card" data-chart="6" style="padding: 24px;">
+      <div style="width: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        {{chart6|safe}}
+      </div>
+    </div>
+    
+    <div class="glass-card chart-card" data-chart="7" style="padding: 24px;">
+      <div style="width: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        {{chart7|safe}}
+      </div>
+    </div>
+    
+    <div class="glass-card chart-card" data-chart="8" style="padding: 24px;">
+      <div style="width: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        {{chart8|safe}}
+      </div>
+    </div>
+    
+    <div class="glass-card chart-card" data-chart="9" style="padding: 24px;">
+      <div style="width: 100%; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+        {{chart9|safe}}
+      </div>
+    </div>
+    
+  </div>
+
 </div>
 
-
-
-<div class="insight-card">
-
-<h2>Key Insights</h2>
-
-<ul>
-{% for i in insights %}
-<li>{{i}}</li>
-{% endfor %}
-</ul>
-
-</div>
-
-
-
-<div class="graph-card">
-{{chart1|safe}}
-</div>
-
-<div class="graph-card">
-{{chart2|safe}}
-</div>
-
-<div class="graph-card">
-{{chart3|safe}}
-</div>
-
-<div class="graph-card">
-{{chart4|safe}}
-</div>
-
-<div class="graph-card">
-{{chart5|safe}}
-</div>
-
-<div class="graph-card">
-{{chart6|safe}}
-</div>
-
-<div class="graph-card">
-{{chart7|safe}}
-</div>
-
-<div class="graph-card">
-{{chart8|safe}}
-</div>
-
-<div class="graph-card">
-{{chart9|safe}}
-</div>
-
-</div>
+<script>
+function filterCharts() {
+  const selected = document.getElementById('chartFilter').value;
+  const cards = document.querySelectorAll('.chart-card');
+  cards.forEach(card => {
+    if (selected === 'all' || card.dataset.chart === selected) {
+      card.style.display = 'block';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+</script>
 
 </body>
 </html>
